@@ -17,7 +17,7 @@ Run `ghostty +validate-config` and press **Cmd Shift ,** in Ghostty to reload. O
 
 ## Herdr Desktop
 
-The Minimal layout uses Menlo at size 18 and the Ghostty Black theme. Copy the four mod directories `border-collie`, `minimal-tabs`, `spaces-agents` and `workflow` from [Sylvan Franklin’s pinned mods](https://github.com/SylvanFranklin/.config/tree/5065634067ab3165920e0e07bfbdd0382b4843c1/herdr-app/mods) into `~/.config/herdr-app/mods/`. Review mods before installing because they can run local commands. Keep Herdr’s bundled Files and Changes panels and your existing keybindings.
+The Minimal layout uses Menlo at size 18 and the Ghostty Black theme. Copy this repo’s `herdr-app/mods/bengal` and `herdr-app/mods/pane-prefix` into `~/.config/herdr-app/mods/`. Copy the three mod directories `minimal-tabs`, `spaces-agents` and `workflow` from [Sylvan Franklin’s pinned mods](https://github.com/SylvanFranklin/.config/tree/5065634067ab3165920e0e07bfbdd0382b4843c1/herdr-app/mods) into `~/.config/herdr-app/mods/`. Review mods before installing because they can run local commands. Keep Herdr’s bundled Files and Changes panels and your existing keybindings.
 
 With Herdr Desktop running, link the files from this checkout and switch layouts.
 
@@ -31,4 +31,6 @@ Return to the stock layout with `herdr-app do layout.switch '{"name":"main"}'`.
 
 ### Pane prefix
 
-Copy `herdr-app/mods/pane-prefix` into `~/.config/herdr-app/mods/` and merge the backtick binding from `herdr-app/keys.json` into the terminal section of your keys file. Press backtick then **c** for a new tab (like a tmux window), **e** or another backtick for a literal backtick, or **Esc** to cancel. Customizing keys opts out of automatic default key updates.
+Copy `herdr-app/mods/pane-prefix` into `~/.config/herdr-app/mods/` and merge the backtick binding from `herdr-app/keys.json` into the terminal section of your keys file. In Minimal, press backtick then **1–9** or **0** for panes 1–10 in the current space, counting splits in tab order. Double backtick returns to the previous pane. After the prefix, **c** creates a tab, **e** sends a literal backtick and **Esc** cancels. Customizing keys opts out of automatic default key updates.
+
+The Bengal crouches during work and gives a silent roar before settling into a loaf on completion. Click it to replay the roar and focus an agent that needs attention.
