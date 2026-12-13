@@ -31,4 +31,4 @@ Return to the stock layout with `herdr-app do layout.switch '{"name":"main"}'`.
 
 ### Pane prefix
 
-Copy `herdr-app/mods/pane-prefix` into `~/.config/herdr-app/mods/` and merge the backtick binding from `herdr-app/keys.json` into the terminal section of your keys file. Press backtick then **c** for a right split, backtick twice for a literal backtick, or **Esc** to cancel. Customizing keys opts out of automatic default key updates.
+Copy `herdr-app/mods/pane-prefix` into `~/.config/herdr-app/mods/` and merge the backtick binding from `herdr-app/keys.json` into the terminal section of your keys file. Press backtick then **c** for a new tab (like a tmux window), **e** or another backtick for a literal backtick, or **Esc** to cancel. Customizing keys opts out of automatic default key updates.

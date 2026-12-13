@@ -10,16 +10,16 @@ export default class PanePrefix extends View {
   render() {
     const t = theme();
     return div().track_focus(this.handle).p(8).bg(t.input).text_color(t.foreground)
-      .text_size(13).child("c  Split right     `  Literal     Esc  Cancel")
+      .text_size(13).child("c  New tab     e  Send `     Esc  Cancel")
       .on_key_down((e, cx) => {
         cx.stop_propagation();
         if (e.is_held) return;
         closeOverlay(props().overlay);
         if (e.keystroke === "c") {
-          run("pane.split", { direction: "right" });
+          run("tab.new");
         } else if (e.key !== "escape") {
           run("terminal.send_key", { keys: "`" });
-          if (e.key !== "`") run("terminal.send_key", { keys: e.keystroke });
+          if (e.key !== "`" && e.keystroke !== "e") run("terminal.send_key", { keys: e.keystroke });
         }
       });
   }
