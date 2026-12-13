@@ -1,0 +1,16 @@
+# Terminal dotfiles
+
+The Everforest palette comes from [Sylvan Franklin’s dotfiles](https://github.com/SylvanFranklin/.config/tree/5065634067ab3165920e0e07bfbdd0382b4843c1). Ghostty uses a black background at 80% opacity. Herdr follows the terminal palette with matching highlights. The original desktop theme is in `herdr-app/themes/ghostty-everforest.json`.
+
+## Install on macOS
+
+From the repo root, move any existing configs aside first. These links keep edits in the checkout.
+
+```sh
+ghostty_dir="$HOME/Library/Application Support/com.mitchellh.ghostty"
+mkdir -p "$ghostty_dir" "$HOME/.config/herdr"
+ln -s "$PWD/ghostty/config.ghostty" "$ghostty_dir/config.ghostty"
+ln -s "$PWD/herdr/config.toml" "$HOME/.config/herdr/config.toml"
+```
+
+Run `ghostty +validate-config` and press **Cmd Shift ,** in Ghostty to reload. Open a new window to see opacity changes. With Herdr running, use `herdr config check && herdr server reload-config`.

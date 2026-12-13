@@ -1,0 +1,13 @@
+onboarding = false
+
+[theme]
+name = "terminal"
+
+[theme.custom]
+active_row_bg = "#4d4c43"
+selection_bg = "#4d4c43"
+accent = "#a7c080"
+green = "#a7c080"
+blue = "#7fbbb3"
+red = "#e67e80"
+yellow = "#dbbc7f"
