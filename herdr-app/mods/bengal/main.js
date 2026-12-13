@@ -1,51 +1,98 @@
 import { View, div, image } from "gpui-kit";
 import { v_flex } from "gpui-base";
-import { agents, run } from "herdr";
+import { agents, run, window } from "herdr";
+
+// Travel along the same drawings in either direction. A change of mind
+// midway through getting up simply reverses the current step.
+const HUNT = 0, REST = 3, LOAF = 5, ROAR = 7;
+const clips = [
+  { pose: 1, count: 64, ms: 85 },
+  { step: 1, ms: 90 },
+  { step: 0, ms: 95 },
+  { pose: 0, count: 64, ms: 105 },
+  { step: 2, ms: 115 },
+  { pose: 2, count: 64, ms: 132 },
+  { step: 3, ms: 85 },
+  { pose: 3, count: 16, ms: 70 },
+];
+function path(at, frame = 0) {
+  const clip = clips[at];
+  const index = clip.step ?? frame;
+  return 'mods/bengal/frames/' + (clip.pose ?? 4) + '-' + String(index).padStart(2, '0') + '.png';
+}
 
 export default class Bengal extends View {
   init(_, cx) {
-    this.until = 0;
-    this.settled = 0;
     this.done = new Map();
-    cx.timer.every(100, tick => {
-      if (this.next && Date.now() >= this.next) tick.notify();
+    this.frame = 0;
+    this.next = 0;
+    this.loafUntil = 0;
+    this.calling = false;
+    this.timer = null;
+  }
+
+  // One redraw per frame, independent of terminal output. Background windows
+  // resume on the current drawing instead of playing a backlog.
+  schedule(cx, now) {
+    if (!window()?.visible) {
+      this.timer?.cancel();
+      this.timer = null;
+      return;
+    }
+    if (this.timer && this.due === this.next) return;
+    this.timer?.cancel();
+    this.due = this.next;
+    this.timer = cx.timer.after(Math.max(1, this.next - now), tick => {
+      this.timer = null;
+      tick.notify();
     });
   }
-  render() {
-    const all = agents(), now = Date.now();
-    const finished = all.filter(a => a.status === "done");
-    if (finished.some(a => this.done.get(a.address) !== a.seq)) {
-      this.until = now + 850;
-      this.settled = now + 6000;
-    }
-    this.done = new Map(finished.map(a => [a.address, a.seq]));
+
+  advance(all, now) {
+    const done = all.filter(a => a.status === "done");
     const working = all.some(a => a.status === "working");
-    const loaf = finished.length || (!working && now < this.settled);
-    const pose = now < this.until ? 3 : loaf ? 2 : working ? 1 : 0;
-    this.next = pose === 3 ? this.until : pose === 2 && !finished.length ? this.settled : 0;
-    const size = 196;
-    const x = -(pose % 2) * size;
-    const y = pose >= 2 ? -size : 0;
-    // Keep the paws planted as the chest rises. The lower row starts
-    // one full frame farther down the sheet, so compensate for that too.
-    const breath = pose === 1 ? 2750 : pose === 2 ? 4600 : 3600;
-    const sway = pose === 1 ? 2.5 : pose === 2 ? 0.7 : 1.5;
-    const rise = pose === 2 ? 3 : 4;
-    const anchor = (pose >= 2 ? 1 : 0) + (pose >= 2 ? 0.82 : 0.85);
+    if (done.some(a => !this.done.has(a.address) || this.done.get(a.address) !== a.seq))
+      this.calling = true;
+    this.done = new Map(done.map(a => [a.address, a.seq]));
+    this.at ??= working ? HUNT : REST;
+    if (now >= this.next && this.at === ROAR && this.frame === clips[ROAR].count - 1) {
+      this.calling = false;
+      this.loafUntil = now + 4500;
+    }
+    const goal = this.calling ? ROAR : done.length || now < this.loafUntil ? LOAF : working ? HUNT : REST;
+    if (now >= this.next) {
+      if (this.at !== goal) {
+        this.at += Math.sign(goal - this.at);
+        this.frame = 0;
+      } else {
+        this.frame = (this.frame + 1) % clips[this.at].count;
+      }
+      this.next = now + (this.at === goal ? clips[this.at].ms : 90);
+    }
+    return goal;
+  }
+
+  render(cx) {
+    const now = Date.now();
+    const goal = this.advance(agents(), now);
+    this.schedule(cx, now);
+    const clip = clips[this.at];
+    const current = path(this.at, this.frame);
+    // Request the next two drawings before they become visible.
+    const preload = [1, 2].map(i => this.at === goal
+      ? path(this.at, (this.frame + i) % clip.count)
+      : path(this.at + Math.sign(goal - this.at) * Math.min(i, Math.abs(goal - this.at))));
     return v_flex().id("bengal").size_full().items_center().justify_center().cursor_pointer()
-      .on_click((_, cx) => {
+      .on_click((_, click) => {
         const target = agents().filter(a => ["blocked", "done"].includes(a.status))
           .sort((a,b) => Number(b.status === "blocked") - Number(a.status === "blocked") || b.seq - a.seq)[0];
         if (target) run("agent.focus", { terminal: target.address });
-        this.until = Date.now() + 850;
-        this.settled = this.until + 2200;
-        cx.notify();
+        this.calling = true;
+        click.notify();
       })
-      .child(div().relative().overflow_hidden().w(size).h(size)
-        .child(image("mods/bengal/poses.png").absolute().w(size*2).h(size*2)
-          .left(x).top(y)
-          .loop("left", { from: x - sway, to: x + sway, period: 5700 })
-          .loop("height", { from: size * 2, to: size * 2 + rise * 2, period: breath })
-          .loop("top", { from: y, to: y - anchor * rise, period: breath })));
+      .child(div().relative().w(196).h(196).children([
+        image(current).absolute().left(0).top(0).w(196).h(196),
+        ...[...new Set(preload)].map(file => image(file).absolute().left(0).top(0).w(196).h(196).opacity(0)),
+      ]));
   }
 }
