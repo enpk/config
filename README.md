@@ -14,3 +14,17 @@ ln -s "$PWD/herdr/config.toml" "$HOME/.config/herdr/config.toml"
 ```
 
 Run `ghostty +validate-config` and press **Cmd Shift ,** in Ghostty to reload. Open a new window to see opacity changes. With Herdr running, use `herdr config check && herdr server reload-config`.
+
+## Herdr Desktop
+
+The Minimal layout uses Menlo at size 18 and the Ghostty Black theme. Copy the four mod directories `border-collie`, `minimal-tabs`, `spaces-agents` and `workflow` from [Sylvan Franklin’s pinned mods](https://github.com/SylvanFranklin/.config/tree/5065634067ab3165920e0e07bfbdd0382b4843c1/herdr-app/mods) into `~/.config/herdr-app/mods/`. Review mods before installing because they can run local commands. Keep Herdr’s bundled Files and Changes panels and your existing keybindings.
+
+With Herdr Desktop running, link the files from this checkout and switch layouts.
+
+```sh
+ln -s "$PWD/herdr-app/themes/ghostty-black.json" ~/.config/herdr-app/themes/
+ln -s "$PWD/herdr-app/layouts/minimal.json" ~/.config/herdr-app/layouts/
+herdr-app do layout.switch '{"name":"minimal"}'
+```
+
+Return to the stock layout with `herdr-app do layout.switch '{"name":"main"}'`.
