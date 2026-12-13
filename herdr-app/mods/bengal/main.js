@@ -24,6 +24,14 @@ export default class Bengal extends View {
     const pose = now < this.until ? 3 : loaf ? 2 : working ? 1 : 0;
     this.next = pose === 3 ? this.until : pose === 2 && !finished.length ? this.settled : 0;
     const size = 196;
+    const x = -(pose % 2) * size;
+    const y = pose >= 2 ? -size : 0;
+    // Keep the paws planted as the chest rises. The lower row starts
+    // one full frame farther down the sheet, so compensate for that too.
+    const breath = pose === 1 ? 2750 : pose === 2 ? 4600 : 3600;
+    const sway = pose === 1 ? 2.5 : pose === 2 ? 0.7 : 1.5;
+    const rise = pose === 2 ? 3 : 4;
+    const anchor = (pose >= 2 ? 1 : 0) + (pose >= 2 ? 0.82 : 0.85);
     return v_flex().id("bengal").size_full().items_center().justify_center().cursor_pointer()
       .on_click((_, cx) => {
         const target = agents().filter(a => ["blocked", "done"].includes(a.status))
@@ -35,6 +43,9 @@ export default class Bengal extends View {
       })
       .child(div().relative().overflow_hidden().w(size).h(size)
         .child(image("mods/bengal/poses.png").absolute().w(size*2).h(size*2)
-          .left(-(pose%2)*size).top(pose >= 2 ? -size : 0)));
+          .left(x).top(y)
+          .loop("left", { from: x - sway, to: x + sway, period: 5700 })
+          .loop("height", { from: size * 2, to: size * 2 + rise * 2, period: breath })
+          .loop("top", { from: y, to: y - anchor * rise, period: breath })));
   }
 }

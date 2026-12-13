@@ -1,5 +1,5 @@
 {
   "place": "none",
   "title": "Pane prefix",
-  "overlay": { "kind": "dialog", "at": "top", "offset": 44, "width": 340, "height": 36 }
+  "overlay": { "kind": "popup", "frame": "none", "at": "top", "width": 2, "height": 2 }
 }

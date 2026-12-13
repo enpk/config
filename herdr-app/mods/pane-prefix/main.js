@@ -1,5 +1,5 @@
 import { View, div } from "gpui-kit";
-import { run, theme, props, closeOverlay, focused, spaces, panes, shared, setShared } from "herdr";
+import { run, props, closeOverlay, focused, spaces, panes, shared, setShared } from "herdr";
 
 function ordered(space) {
   const tabs = spaces().find(s => s.id === space)?.tabs ?? [];
@@ -24,9 +24,7 @@ export default class PanePrefix extends View {
         setShared(key, [f.pane, ...history.filter(id => id !== f.pane)].slice(0, 32));
       return div();
     }
-    const t = theme();
-    return div().track_focus(this.handle).p(8).bg(t.input).text_color(t.foreground)
-      .text_size(13).child("1–9 Pane   ` Last   c Tab   e Send `")
+    return div().track_focus(this.handle).size(1)
       .on_key_down((e, cx) => {
         cx.stop_propagation();
         if (e.is_held) return;
